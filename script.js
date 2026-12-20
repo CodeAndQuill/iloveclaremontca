@@ -182,3 +182,34 @@ if (modalOverlay) {
   }
 }
 
+// --- Beehiiv subscribe forms ---
+document.addEventListener('submit', function(e) {
+  var form = e.target;
+  if (!form.matches('.footer-subscribe-form, .modal-form, .subscribe-inline-form')) return;
+  e.preventDefault();
+  var email = (form.querySelector('input[type="email"]') || {}).value || '';
+  if (!email) return;
+  var btn = form.querySelector('button[type="submit"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Subscribing\u2026'; }
+  fetch('https://beehiiv-subscribe.amyleerosen.workers.dev', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.success) {
+      var msg = document.createElement('p');
+      msg.textContent = 'You\u2019re subscribed! Check your inbox.';
+      msg.style.cssText = 'margin:0;padding:0.4rem 0;';
+      form.parentNode.replaceChild(msg, form);
+      if (msg.closest('#signupModal')) setTimeout(hideModal, 2500);
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = 'Subscribe'; }
+    }
+  })
+  .catch(function() {
+    if (btn) { btn.disabled = false; btn.textContent = 'Subscribe'; }
+  });
+});
+
