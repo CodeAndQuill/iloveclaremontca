@@ -185,7 +185,7 @@ if (modalOverlay) {
 // --- Beehiiv subscribe forms ---
 document.addEventListener('submit', function(e) {
   var form = e.target;
-  if (!form.matches('.footer-subscribe-form, .modal-form, .subscribe-inline-form')) return;
+  if (!form.matches('.footer-subscribe-form, .modal-form, .subscribe-inline-form, .inline-subscribe-form')) return;
   e.preventDefault();
   var email = (form.querySelector('input[type="email"]') || {}).value || '';
   if (!email) return;
