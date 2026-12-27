@@ -190,6 +190,26 @@ document.addEventListener('submit', function(e) {
   var email = (form.querySelector('input[type="email"]') || {}).value || '';
   if (!email) return;
   var btn = form.querySelector('button[type="submit"]');
+  var btnLabel = btn ? btn.textContent : '';
+  var oldError = form.parentNode.querySelector('.subscribe-error');
+  if (oldError) oldError.remove();
+  function showSubscribeError() {
+    if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+    var err = document.createElement('p');
+    err.className = 'subscribe-error';
+    err.setAttribute('role', 'alert');
+    err.style.cssText = 'margin:10px 0 0;font-size:0.9rem;color:inherit;';
+    err.appendChild(document.createTextNode('Sorry, that didn\u2019t go through. Please try again, or '));
+    var link = document.createElement('a');
+    link.href = 'https://i-loves-newsletter-e411a5.beehiiv.com/subscribe';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'sign up on our newsletter page';
+    link.style.cssText = 'color:inherit;text-decoration:underline;';
+    err.appendChild(link);
+    err.appendChild(document.createTextNode('.'));
+    form.insertAdjacentElement('afterend', err);
+  }
   if (btn) { btn.disabled = true; btn.textContent = 'Subscribing\u2026'; }
   fetch('https://beehiiv-subscribe.amyleerosen.workers.dev', {
     method: 'POST',
@@ -200,16 +220,15 @@ document.addEventListener('submit', function(e) {
   .then(function(data) {
     if (data.success) {
       var msg = document.createElement('p');
-      msg.textContent = 'You\u2019re subscribed! Check your inbox.';
+      msg.textContent = 'You\u2019re subscribed! Thanks for joining.';
+      msg.setAttribute('role', 'status');
       msg.style.cssText = 'margin:0;padding:0.4rem 0;';
       form.parentNode.replaceChild(msg, form);
       if (msg.closest('#signupModal')) setTimeout(hideModal, 2500);
     } else {
-      if (btn) { btn.disabled = false; btn.textContent = 'Subscribe'; }
+      showSubscribeError();
     }
   })
-  .catch(function() {
-    if (btn) { btn.disabled = false; btn.textContent = 'Subscribe'; }
-  });
+  .catch(showSubscribeError);
 });
 

@@ -541,6 +541,14 @@
       <div class="spotlight-banner">
         <a href="Spotlights/remembering-amy-stanger.html">Remembering Amy Stanger &mdash; principal of Sycamore Elementary for 16 years, and a beloved part of our community &rarr;</a>
       </div>
+      <div id="coming-up" hidden style="margin:32px 0 48px;">
+        <div class="section-header">
+          <h2>Coming Up in Claremont</h2>
+        </div>
+        <div class="events-grid" id="coming-up-grid"></div>
+        <p style="text-align:center;margin-top:20px;"><a href="events.html" style="color:#5a3d78;font-weight:600;">See all events &rarr;</a></p>
+        <p style="text-align:center;font-size:0.8em;color:#6f624e;margin-top:8px;">Events from the <a href="https://claremontevents.com" target="_blank" rel="noopener noreferrer" style="color:#557562;font-weight:600;">Claremont Calendar</a>, curated by Claremont Heritage.</p>
+      </div>
       <div class="welcome-grid">
         <div class="welcome-text">
           <h2>Welcome to Claremont</h2>
@@ -714,7 +722,7 @@
       <div class="inline-subscribe">
         <h3>Get the next Claremont guide in your inbox</h3>
         <p>New spots, seasonal tips, and what's worth showing up for.</p>
-        <form class="inline-subscribe-form" action="https://buttondown.com/api/emails/embed-subscribe/iloveclaremontca" method="POST" target="_blank">
+        <form class="inline-subscribe-form" action="https://i-loves-newsletter-e411a5.beehiiv.com/subscribe" method="GET" target="_blank">
           <input type="email" name="email" placeholder="Your email" required aria-label="Email address">
           <button type="submit" class="btn btn-primary">Subscribe</button>
         </form>
@@ -783,8 +791,8 @@
       </div>
       <div class="footer-subscribe">
         <h4>Get new guides by email</h4>
-        <p>One email a month. No spam, just Claremont.</p>
-        <form class="footer-subscribe-form" action="https://buttondown.com/api/emails/embed-subscribe/iloveclaremontca" method="POST" target="_blank">
+        <p>We only send when there's something worth sharing. No spam, just Claremont.</p>
+        <form class="footer-subscribe-form" action="https://i-loves-newsletter-e411a5.beehiiv.com/subscribe" method="GET" target="_blank">
           <input type="email" name="email" placeholder="Your email" required aria-label="Email address">
           <button type="submit" class="btn btn-primary">Subscribe</button>
         </form>
@@ -799,6 +807,42 @@
   <button class="back-to-top" id="backToTop" aria-label="Back to top">&#8593;</button>
 
   <script src="script.js" defer></script>
+
+  <script>
+    (function() {
+      fetch('https://heritage-events.amyleerosen.workers.dev')
+        .then(function(r) { return r.json(); })
+        .then(function(events) {
+          var seen = {};
+          var upcoming = events.filter(function(e) {
+            if (seen[e.title]) return false;
+            seen[e.title] = true;
+            return true;
+          }).slice(0, 3);
+          if (!upcoming.length) return;
+          var grid = document.getElementById('coming-up-grid');
+          upcoming.forEach(function(e) {
+            var card = document.createElement('div');
+            card.className = 'event-card';
+            var date = document.createElement('div');
+            date.className = 'event-month';
+            date.textContent = new Date(e.startMs).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' });
+            var title = document.createElement('h3');
+            title.textContent = e.title;
+            card.appendChild(date);
+            card.appendChild(title);
+            if (e.location) {
+              var place = document.createElement('p');
+              place.textContent = e.location;
+              card.appendChild(place);
+            }
+            grid.appendChild(card);
+          });
+          document.getElementById('coming-up').hidden = false;
+        })
+        .catch(function() {});
+    })();
+  </script>
 
   <script>
     (function() {
